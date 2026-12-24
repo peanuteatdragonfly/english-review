@@ -65,7 +65,7 @@ section{padding:6px 10px}
 </style>
 <main><header><b>拾页 <i>Folio</i></b><small>大学英语 · 期末复习</small><button class=minor onclick="mode(4)" id=rev></button></header>
 <section><svg viewBox="0 0 350 200" aria-hidden="true"><circle cx="200" cy="96" r="83" fill="#f6ce89"/><g stroke="#235948" stroke-width="2.3" stroke-linejoin="round"><path d="M34 89L136 57 183 70 281 44 309 132 193 171 55 178Z" fill="#377967"/><path d="M43 82L115 60Q162 48 179 76Q200 39 274 38L302 121Q224 130 190 162Q155 141 59 168Z" fill="#fffbed"/><path d="M179 76L190 162M55 91Q145 63 173 85M196 84Q228 57 265 56M201 96L270 72M205 109L274 86M77 107Q129 89 160 98M80 120Q132 102 163 111M84 133Q130 117 164 124" fill="none"/><path d="M221 125L238 117 253 155 242 153 236 164Z" fill="#d77754"/><path d="M91 44Q56 2 39 26Q54 58 91 44M92 45Q86 11 106 7Q123 28 92 45L110 63" fill="#639677"/></g></svg><div><small id=subtitle></small><h1 id=title></h1><small id=stats></small></div></section>
-<div class="row line" id=picker></div><div class="row banks"><button id=tb onclick="switchBank(true)">教材精练</button><button id=ex onclick="switchBank(false)">补充模拟</button><small id=bankHint></small></div><nav id=nav></nav><article id=card></article>
+<div class="row line" id=picker></div><div class="row banks"><button id=tb onclick="switchBank(true)">教材精练</button><button id=ex onclick="switchBank(false)">补充模拟</button><small id=bankHint></small></div><nav id=nav></nav><style>#specialD{width:100%;margin:0 0 10px;font-size:15px}.poolD{display:flex;flex-wrap:wrap;gap:4px 12px;background:#edf4ee;padding:12px;border-radius:12px;margin-top:10px;font-size:15px}.itemD{padding:14px 0;border-bottom:1px solid #ddd;margin-bottom:10px}.itemD input,.itemD select{width:100%;margin-top:8px}#card .passage select{font:16px system-ui;padding:5px 2px;width:9em;margin:3px 1px;color:#225c4e}#card select:disabled,#card input:disabled{opacity:1}#feedbackD{scroll-margin:18px}</style><button id=specialD onclick="showD()">语境专项 · 选词填空 / 词形 / 搭配</button><article id=card></article>
 <details><summary>课本原题本 · 录入与复习</summary>按单元保存题目、答案或听力原文。音频可在听力页从本机打开。<div class="row line"><select id=kind><option>单词</option><option>翻译</option><option>听力</option><option>作文</option></select><a href="https://uai.unipus.cn/" target=_blank>打开 U 校园 ↗</a></div><textarea id=q placeholder="课本题目或英文单词"></textarea><textarea id=r placeholder="参考答案、中文释义或听力原文"></textarea><button onclick="add()">保存到当前单元</button><div id=notes></div></details>
 <footer>按暂定范围编排 · 新一代大学英语（第二版）第 3 册<br>教材精练为教师用书选段及配套练习，考试范围以老师通知为准。<span id=save>进度与草稿仅存于此浏览器</span></footer></main>
 <script>
@@ -151,7 +151,7 @@ $('ex').className=real?'':'on'
 $('bankHint').textContent=real?'教师用书选段 · 含改编练习':'独立模拟题库 · 单独保存进度'
 let id=()=>[u,m,i].join('-'),list=()=>data[u][m],count=()=>Object.keys(d.bad).length
 function mode(n,j=d.pos[u+'-'+n]||0){window.speechSynthesis?.cancel();m=n;i=j;done=false;d.pos[u+'-'+m]=i;save();render();if(matchMedia('(max-width: 960px)').matches&&$('card').getBoundingClientRect().top<0)$('card').scrollIntoView({block:'start'})}
-function choose(n){u=n;mode(m)}
+function choose(n){u=n;if($('specialD').classList.contains('on')){meta();notes();showD(part)}else mode(m)}
 function meta(){
 let x=units[u],c=Object.keys(d.ok).filter(k=>k.startsWith(u+'-')).length
 $('rev').textContent='错题本 · '+count()
@@ -166,7 +166,7 @@ function say(s){if(!window.speechSynthesis)return alert('此浏览器不支持�
 function check(){let [w,z]=list()[i],ans=$('spell').value.trim().toLowerCase(),good=ans===w;if(!ans)return $('spell').focus();$('result').hidden=false;$('result').className=good?'answer':'answer bad';$('result').textContent=(good?'正确 · ':'再记一次 · ')+w+'　'+z;mark(good)}
 function listen(j){let k=[1,2,0,2,1,0,2,1][u*2+i];let right=(3+correct[u*2+i]-k)%3;document.querySelectorAll('.choice').forEach((el,h)=>{el.disabled=true;if(h==right)el.classList.add('right');else if(h==j)el.classList.add('bad')});mark(j===right);$('why').hidden=false;$('why').textContent=(j===right?'正确。':'正确答案是 '+ 'ABC'[right]+'。')+list()[i][3]}
 function draft(){let s=$('draft').value;d.draft[id()]=s;save();$('wc').textContent=(s.match(/[a-z]+(?:['’-][a-z]+)*/gi)||[]).length+' words'}
-function render(){meta();notes();let el=$('card')
+function render(){$('specialD').classList.remove('on');meta();notes();let el=$('card')
 if(m===4){el.innerHTML='<h3>错题本 · 全部单元</h3><small>重新答对或标记掌握后会自动移出。</small>'+ (count()?Object.keys(d.bad).map(k=>{let [a,b,c]=k.split('-').map(Number);return '<button class=choice onclick="u='+a+';mode('+b+','+c+')">Unit '+units[a][0]+' · '+names[b]+'　'+esc(data[a][b][c][b===2?1:0])+'</button>'}).join(''):'<p>暂无错题。拼写和听力答错后会自动收录。</p><button onclick="mode(0)">练习单词 →</button>');return}
 let [a,b,c,e]=list()[i],n=list().length
 let html='<div class="row spread"><span class=tag>'+(real?['教材词汇',i?'教材原文':'回译练习','原文精听','任务仿写'][m]:'模拟练习')+' · '+names[m]+'</span><small id=status>'+(d.ok[id()]?'已掌握':d.bad[id()]?'待复习':'')+'</small><small>'+(i+1)+' / '+n+'</small></div>'
@@ -182,6 +182,56 @@ if(m===0)el.innerHTML+='<details><summary>本单元词表 · '+n+' 项</summary>
 }
 function add(){let q=$('q'),r=$('r');if(!q.value.trim())return q.focus();d.notes.push([u,$('kind').value,q.value,r.value]);q.value=r.value='';save();notes()}
 function notes(){$('notes').innerHTML='<p>Unit '+units[u][0]+' · 我的题目</p>'+d.notes.map(([v,k,q,r],j)=>v!==u?'':'<p>'+k+' · '+esc(q)+'</p><details><summary>查看参考内容</summary><p>'+esc(r)+'</p><button onclick="say(d.notes['+j+'][3])">英语朗读</button> <button onclick="if(confirm(\'删除这一条？\')){d.notes.splice('+j+',1);save();notes()}">删除</button></details>').join('')}
-render()
+const drills=[
+["When I became class monitor, I felt a strong {obligation|a strong 后接名词，指责任感} to solve every problem. If I left a message unanswered, I was filled with {guilt|be filled with guilt 感到内疚}. Soon I began to think that a single mistake made me {worthless|make sb + 形容词，这里指觉得自己毫无价值}. My roommate noticed my {negative|修饰 thoughts，指消极的想法} thoughts. “It {sucks|口语表达 It sucks，主语为第三人称单数} to feel that way,” she said, “but your {worth|your 后接名词，指人的价值} is not measured by your response time.”\n\nBy then the pressure was {manifesting|was … itself in 表示压力正以某种方式显现} itself in sleepless nights. I grew more {resolute|grow + 形容词，指态度更加坚定} about protecting my evenings. Each morning I marked my small successes on a calendar. This positive {reinforcement|positive reinforcement 正强化} helped {solidify|help 后接动词原形，表示巩固习惯} my new habits.","resolution|obliged|negatively|confidence|reinforce",
+"stress#The week before the exam was particularly ___.#stressful#修饰令人紧张的一周，用 -ful。~compare#A direct ___ between the two reports is unfair.#comparison#a direct 后要接单数名词。~anxiety#I was ___ about speaking in front of strangers.#anxious#be anxious about 对……焦虑。~strong#Listening is one of her greatest ___.#strengths#one of 后用名词复数。~confidence#She answered the question ___.#confidently#副词修饰 answered。~responsible#I took full ___ for the delay.#responsibility#take responsibility for 承担责任。",
+"Her speech left a deep impression ___ me.#on|in|at|for#leave an impression on sb 给某人留下印象。~I used to put ___ difficult tasks until Friday.#off|out|away|up#put off 推迟。~We should avoid ___ ourselves with strangers online.#comparing|compare|compared|to compare#avoid 后接动名词。~Now ___ I know what causes my anxiety, I can manage it.#that|which|what|when#now that 既然。"],
+["Our class once tried to explain why regional {cuisines|regional 修饰复数名词，指地方菜系} differ so much. We started with the natural {resources|natural resources 自然资源} available to each community. Before refrigeration, preserving food was {essential|be essential to 对……至关重要} to human {survival|human survival 人类生存}. Yet the story is more {complex|more 后接形容词，与 simple 反义} than that.\n\nWe cooked the same vegetables in three {separate|三口互相独立的锅} pots. We {varied|过去式，表示有意改变用量} the amount of salt in each one. A little salt brought out the natural {flavor|bring out the flavor 提味} of the vegetables. A few drops of vinegar then {elevated|一般过去时，提升了整道菜的品质} the simplest dish to a new level. Only after the experiment did I truly {appreciate|did 倒装，谓语用原形，表示领会} the skill behind an ordinary meal.","variety|culinary|survive|appreciation|separation",
+"tradition#Tea is a ___ drink in many regions.#traditional#形容词修饰 drink。~vary#The market sells a wide ___ of spices.#variety#a variety of 多种。~region#There are striking ___ differences in taste.#regional#形容词修饰 differences。~abundance#Fresh vegetables are ___ in summer.#abundant#系动词后填形容词。~represent#Mapo tofu is one of the most ___ dishes of Sichuan.#representative#representative 典型的、有代表性的。~prepare#The ___ of this dish takes two hours.#preparation#the … of 中间用名词。",
+"Sichuan is known ___ the Land of Plenty.#as|for|to|by#known as 后接称号，known for 后接特点。~This custom has been passed ___ for generations.#down|over|out|away#pass down 传承。~The flavor varies ___ region to region.#from|with|by|in#from … to … 从……到……。~I am particularly fond ___ steamed fish.#of|in|for|to#be fond of 喜欢。"],
+["On my first day at college, grey jackets seemed to be the {norm|the norm 指常态}. I bought one to {fit|fit in 融入群体} in, even though I found the color rather {drab|形容颜色暗淡乏味}. It said little about my {personality|my 后填名词，衣服表达个性}. I wanted a look that was clearly {distinct|distinct from 与……不同} from everyone else’s.\n\nAt a sewing club, I added two bright pockets. Finishing the work gave me a sense of {accomplishment|a sense of accomplishment 成就感}. A student said the colors made me seem more {approachable|形容人亲切、容易接近}. Learning to sew also gave me financial {independence|financial independence 经济独立}, since I could earn money doing repairs. Next month our club will {release|will 后接原形，发布视频} a short video. We hope it will {inspire|inspire sb to do 激励某人做某事} others to repair old clothes.","inspiration|socialize|various|independent|approach",
+"individual#Clothing can express our ___.#individuality#our 后接名词，表示个性。~fashion#These frames became ___ again last year.#fashionable#became 后接形容词。~sustain#Consumers care about the ___ of clothing production.#sustainability#the … of 之间需要名词。~vigorous#The designer defended her idea ___.#vigorously#副词修饰 defended。~create#The exhibition features six new ___ by local artists.#creations#six 后用作品的复数形式。~inevitable#Rising costs will ___ affect prices.#inevitably#副词修饰 affect。",
+"I will wear the jacket as ___ as it still fits.#long|much|far|soon#as long as 只要，此处强调持续合身。~No matter ___ hard I tried, I could not fix it.#how|what|when|which#how 修饰 hard。~The show provides a platform ___ young designers.#for|with|on|in#provide a platform for 给……提供平台。~She prefers repairing clothes ___ buying new ones.#to|than|with|from#prefer doing A to doing B。"],
+["For many {undergraduates|many 后接复数，指本科生}, a first interview can be {frightening|面试令人害怕，事物用 -ing}. Our career center received dozens of {requests|requests for 对……的请求} for practice sessions. Its {principal|修饰 aim，指主要的} aim was to {popularize|to 后接原形，让一种方法普及} a simple method of preparation.\n\nFirst, {immerse|immerse yourself in 沉浸在……中} yourself in a realistic situation. Ask a friend to play your {ideal|ideal employer 理想雇主} employer. Be {mindful|be mindful of 注意} of how long each answer takes. Remember that honesty is of {paramount|of paramount importance 极为重要} importance. One invented story could {diminish|could 后接原形，削弱信任} the interviewer’s trust in you.","principle|descriptive|immersed|graduation|frightened",
+"create#A ___ career allows you to turn ideas into products.#creative#形容词修饰 career。~describe#The interviewer asked for a ___ account of my work.#descriptive#descriptive account 描述性的叙述。~exhaust#The team conducted an ___ study of every possible cause.#exhaustive#exhaustive 详尽的，exhausting 令人疲惫的。~effect#The new method was highly ___.#effective#highly effective 非常有效。~adapt#The job requires flexibility and ___.#adaptability#与 flexibility 并列的名词。~employ#The company offers part-time ___ to students.#employment#不可数名词，指就业机会。",
+"The number of graduates with two jobs ___ rising.#is|are|have|were#the number of 作主语，谓语用单数。~She applied ___ an internship at a food company.#for|to|on|with#apply for 后接职位。~We must adapt ___ changes in technology.#to|for|at|of#adapt to 适应。~Many graduates are eager ___ practical experience.#to gain|gaining|gain|gained#be eager to do 渴望做某事。"]
+]
+const dk='folio-context1',labels=['选词填空','词形变化','固定搭配']
+let ds={},part=0
+try{ds=JSON.parse(localStorage.getItem(dk))||{}}catch{}
+function keepD(){try{localStorage.setItem(dk,JSON.stringify(ds))}catch{$('save').textContent='当前浏览器无法保存进度'}}
+function drillSet(k,p){
+const [pass,extra,forms,pairs]=drills[k]
+let qs=[],words=[]
+if(!p){
+for(let [,a,h] of pass.matchAll(/\{([^|]+)\|([^}]+)\}/g))qs.push(['',a,h])
+words=qs.map(x=>x[1]).concat(extra.split('|')).sort()
+}else qs=(p===1?forms:pairs).split('~').map((s,j)=>{
+let [a,b,c,h]=s.split('#')
+if(p===1)return [b,c,h,null,a]
+let opts=b.split('|'),pos=(j*3+k+1)%4
+return [a,opts[0],c,opts.slice(pos).concat(opts.slice(0,pos))]
+})
+return {qs,words,pass}}
+function showD(p=0){
+window.speechSynthesis?.cancel()
+part=p
+let {qs,words,pass}=drillSet(u,p),id=u+'_'+p,o=ds[id]??={v:[],graded:false}
+let field=j=>{
+let v=esc(o.v[j]||''),attr=' aria-label="第 '+(j+1)+' 空" oninput="recordD('+j+',this.value)" '+(o.graded?'disabled':'')
+return (p===1?'<input '+attr+' value="'+v+'" autocomplete=off spellcheck=false autocapitalize=off placeholder="输入正确词形">':'<select '+attr+'><option value="">'+(j+1)+' 选择</option>'+(p?qs[j][3]:words).map((w,k)=>'<option value="'+w+'" '+(v===w?'selected':'')+'>'+String.fromCharCode(65+k)+'. '+w+'</option>').join('')+'</select>')}
+let n=0,score=0
+let content=p?qs.map(([q,a,h,opts,base],j)=>'<div class=itemD><b>'+(j+1)+'. </b>'+q+(base?' ('+base+')':'')+'<br>'+field(j)+'</div>').join(''):'<div class=poolD>'+words.map((w,j)=>'<span>'+String.fromCharCode(65+j)+'. '+w+'</span>').join('')+'</div><p class=passage>'+pass.replace(/\{[^}]+\}/g,()=>field(n++))+'</p>'
+let result=o.graded?qs.map(([,a,h],j)=>{let v=(o.v[j]||'').trim(),ok=v.toLowerCase()===a.toLowerCase();score+=+ok;return '<p class="answer '+(ok?'':'bad')+'">'+(j+1)+'. '+(ok?'✓ ':esc(v||'未答')+' → ')+'<b>'+a+'</b><br>'+h+'</p>'}).join(''):''
+$('card').innerHTML='<div class="row spread"><b>Unit '+units[u][0]+' · 语境专项</b><small>自编练习</small></div><div class="row line">'+labels.map((l,j)=>'<button class="minor '+(p===j?'on':'')+'" onclick="showD('+j+')">'+l+'</button>').join('')+'</div><small>'+['从 15 个选项中选 10 个填入短文，每词限用一次。','用括号中单词的适当形式填空。','选择最恰当的搭配或语法形式。'][p]+'</small>'+content+'<div id=feedbackD>'+(o.graded?'<h3>答对 '+score+' / '+qs.length+'</h3><div class=row><button onclick="retryD()">重练本组</button><button class=primary onclick="showD('+(p+1)%3+')">下一组</button></div>'+result:'<button class=primary onclick="gradeD()">核对答案</button> <small id=countD></small>')+'</div>'
+$('nav').querySelectorAll('button').forEach(b=>b.classList.remove('on'))
+$('specialD').classList.add('on')
+updateD()
+if($('card').getBoundingClientRect().top<0)$('card').scrollIntoView()}
+function updateD(){if($('countD')){let v=ds[u+'_'+part].v.filter(x=>x&&x.trim());$('countD').textContent='已答 '+v.length+' / '+drillSet(u,part).qs.length+(!part&&new Set(v).size<v.length?' · 有重复选词':'')}}
+function recordD(j,v){ds[u+'_'+part].v[j]=v;keepD();updateD()}
+function gradeD(){let o=ds[u+'_'+part];if(o.v.filter(x=>x&&x.trim()).length<drillSet(u,part).qs.length&&!confirm('还有空未答，仍要查看解析吗？'))return;o.graded=true;keepD();showD(part);$('feedbackD').scrollIntoView({block:'start'})}
+function retryD(){delete ds[u+'_'+part];keepD();showD(part)}
 
+render()
 </script></html>
